@@ -16,15 +16,21 @@ Android-устройству: скриншоты, UI-дерево, жесты, �
 
 Работает через `adb` — **на телефоне ставить ничего не нужно**.
 
-## Возможности (целевые)
+## Что уже работает
 
-- 📸 **Скриншот как изображение** — модель реально видит экран, а не только текст.
-- 🖱️ Жесты: tap, swipe, long-press, drag, multi-touch (через `sendevent`).
-- ⌨️ Ввод текста, аппаратные кнопки, макросы (`unlock`, `home`, `back`…).
-- 🤖 Управление приложениями: install / start / stop / uninstall / list.
-- 🏪 Поиск и загрузка APK из RuStore и F-Droid.
-- 📱 Мультидевайс, wireless ADB (`pair` / `connect`).
-- 🔒 Approval-gate на опасные операции.
+| Инструмент MCP | Описание |
+|----------------|----------|
+| `device_list` | Список подключённых устройств (USB или wireless ADB): серийник, состояние, модель |
+| `screenshot` | Скриншот экрана, возвращается **как изображение PNG** (модель видит экран напрямую), опционально `serial` |
+
+## В планах (roadmap)
+
+- 🖱️ Жесты: tap, swipe, long-press, drag, multi-touch (через `sendevent`)
+- ⌨️ Ввод текста, аппаратные кнопки, макросы (`unlock`, `home`, `back`…)
+- 🤖 Управление приложениями: install / start / stop / uninstall / list
+- 🏪 Поиск и загрузка APK из RuStore и F-Droid
+- 📱 Мультидевайс и wireless ADB (`pair` / `connect`)
+- 🔒 Approval-gate на опасные операции
 
 ## Статус
 
@@ -42,20 +48,45 @@ Android-устройству: скриншоты, UI-дерево, жесты, �
 ```bash
 git clone https://github.com/RuslanStrogov/android-mcp.git
 cd android-mcp
+python -m venv .venv && . .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -e .
 ```
 
 Требования: Python 3.11+, `adb` (Android platform-tools), устройство с включённой
-отладкой (USB или Wi-Fi).
+отладкой по USB или Wi-Fi.
+
+Wireless ADB (на телефоне включить «Отладка по Wi-Fi»):
+
+```bash
+adb pair <ip>:<pair-port>      # код покажет телефон
+adb connect <ip>:<port>
+```
+
+### Переменные окружения
+
+| Переменная | По умолчанию | Описание |
+|------------|--------------|----------|
+| `ANDROID_MCP_ADB` | `adb` | Путь к бинарнику `adb` |
+| `ANDROID_MCP_SERIAL` | *(пусто)* | Серийник устройства по умолчанию (если подключено несколько) |
+| `ANDROID_MCP_ADB_TIMEOUT` | `30` | Таймаут вызова adb, секунды |
 
 ## Подключение к клиенту
 
 ```jsonc
-// пример конфигурации MCP-клиента
+// вариант 1 — после pip install -e .
+{
+  "mcpServers": {
+    "android": { "command": "android-mcp" }
+  }
+}
+
+// вариант 2 — запуск модулем из исходников
 {
   "mcpServers": {
     "android": {
       "command": "python",
-      "args": ["-m", "android_mcp"]
+      "args": ["-m", "android_mcp"],
+      "env": { "ANDROID_MCP_SERIAL": "R58M123456X" }
     }
   }
 }
